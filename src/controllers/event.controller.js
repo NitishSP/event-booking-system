@@ -1,7 +1,7 @@
 const Event = require('../models/Event');
 const Booking = require('../models/Booking');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
-const { addEventNotificationJob } = require('../queues/notificationQueue');
+const { sendEventUpdateNotification } = require('../utils/backgroundJobs');
 
 const getAllEvents = async (req, res) => {
   try {
@@ -61,18 +61,18 @@ const updateEvent = async (req, res) => {
       runValidators: true,
     });
 
-    const bookings = await Booking.find({
+    const confirmedBookings = await Booking.find({
       event: req.params.id,
       status: 'confirmed',
     }).populate('customer', 'name email');
 
-    if (bookings.length > 0) {
-      const customers = bookings.map((b) => ({
+    if (confirmedBookings.length > 0) {
+      const customers = confirmedBookings.map((b) => ({
         name: b.customer.name,
         email: b.customer.email,
       }));
 
-      await addEventNotificationJob({
+      sendEventUpdateNotification({
         eventTitle: updatedEvent.title,
         customers,
       });

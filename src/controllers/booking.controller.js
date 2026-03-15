@@ -1,7 +1,7 @@
 const Event = require('../models/Event');
 const Booking = require('../models/Booking');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
-const { addBookingConfirmationJob } = require('../queues/bookingQueue');
+const { sendBookingConfirmation } = require('../utils/backgroundJobs');
 
 const createBooking = async (req, res) => {
   try {
@@ -40,7 +40,7 @@ const createBooking = async (req, res) => {
       status: 'confirmed',
     });
 
-    await addBookingConfirmationJob({
+    sendBookingConfirmation({
       customerEmail: req.user.email,
       eventTitle: event.title,
       ticketsBooked,

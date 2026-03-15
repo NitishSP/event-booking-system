@@ -12,10 +12,6 @@ const authRoutes = require('./routes/auth.routes');
 const eventRoutes = require('./routes/event.routes');
 const bookingRoutes = require('./routes/booking.routes');
 
-// Import workers (starts them on require)
-require('./queues/workers/bookingWorker');
-require('./queues/workers/notificationWorker');
-
 const app = express();
 
 // Security & parsing middleware
